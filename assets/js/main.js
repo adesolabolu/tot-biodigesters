@@ -346,7 +346,14 @@
     var track = document.getElementById('projectsTrack');
     var prev = document.getElementById('projPrev');
     var next = document.getElementById('projNext');
+    var section = document.getElementById('projects');
     if (!track || !prev || !next) return;
+
+    var timer = null;
+    var inView = true;
+    var hovering = false;
+    var focusing = false;
+    var dragging = false;
 
     function stepSize() {
       var card = track.querySelector('.project-card');
@@ -360,12 +367,72 @@
       prev.disabled = track.scrollLeft <= 4;
       next.disabled = track.scrollLeft >= max - 4;
     }
+    function advance() {
+      var max = track.scrollWidth - track.clientWidth;
+      if (max <= 4) return;
+      var behavior = reduceMotion.matches ? 'auto' : 'smooth';
+      if (track.scrollLeft >= max - 8) {
+        track.scrollTo({ left: 0, behavior: behavior });
+      } else {
+        track.scrollBy({ left: stepSize(), behavior: behavior });
+      }
+    }
+    function stopAuto() {
+      if (timer !== null) { window.clearInterval(timer); timer = null; }
+    }
+    function startAuto() {
+      stopAuto();
+      if (reduceMotion.matches || !inView || hovering || focusing || dragging || document.hidden) return;
+      timer = window.setInterval(advance, 5000);
+    }
+
     prev.addEventListener('click', function () {
       track.scrollBy({ left: -stepSize(), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      startAuto();
     });
     next.addEventListener('click', function () {
       track.scrollBy({ left: stepSize(), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      startAuto();
     });
+
+    function onDragStart() {
+      dragging = true;
+      stopAuto();
+    }
+    function onDragEnd() {
+      if (!dragging) return;
+      dragging = false;
+      startAuto();
+    }
+    track.addEventListener('touchstart', onDragStart, { passive: true });
+    track.addEventListener('touchend', onDragEnd, { passive: true });
+    track.addEventListener('touchcancel', onDragEnd, { passive: true });
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'touch') onDragStart();
+    });
+    window.addEventListener('pointerup', onDragEnd);
+    window.addEventListener('pointercancel', onDragEnd);
+
+    var hoverTarget = section || track;
+    hoverTarget.addEventListener('mouseenter', function () {
+      hovering = true;
+      stopAuto();
+    });
+    hoverTarget.addEventListener('mouseleave', function () {
+      hovering = false;
+      startAuto();
+    });
+    hoverTarget.addEventListener('focusin', function () {
+      focusing = true;
+      stopAuto();
+    });
+    hoverTarget.addEventListener('focusout', function (e) {
+      if (!hoverTarget.contains(e.relatedTarget)) {
+        focusing = false;
+        startAuto();
+      }
+    });
+
     var ticking = false;
     track.addEventListener('scroll', function () {
       if (ticking) return;
@@ -374,6 +441,18 @@
     }, { passive: true });
     window.addEventListener('resize', update);
     update();
+
+    if ('IntersectionObserver' in window && section) {
+      new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting;
+        if (inView) startAuto(); else stopAuto();
+      }, { threshold: 0.15 }).observe(section);
+    } else {
+      startAuto();
+    }
+
+    document.addEventListener('visibilitychange', startAuto);
+    onReduceChange(startAuto);
   }
   initProjects();
 

@@ -116,15 +116,15 @@ button { background: none; border: 0; padding: 0; }
 
 .h2 {
   font-family: var(--font-display); font-weight: 400;
-  font-size: clamp(2.35rem, 5vw, 4.7rem); line-height: .95;
+  font-size: clamp(2.35rem, 5vw, 4.7rem); line-height: 1.12;
   letter-spacing: .005em; text-transform: uppercase;
   text-wrap: balance;
 }
 .h2 em {
   font-family: var(--font-serif); font-style: italic; font-weight: 400;
-  text-transform: none; letter-spacing: -.015em;
-  font-size: 1.08em; line-height: .85; color: var(--pepper);
-  padding-right: .05em;
+  text-transform: none; letter-spacing: -.01em;
+  font-size: 1.04em; line-height: 1.05; color: var(--pepper);
+  padding-inline: .04em .08em;
 }
 .how .h2 em { color: var(--lime); }
 .naija .h2 em, .contact .h2 em { color: var(--paper); }
@@ -825,9 +825,10 @@ input[type="range"]:focus-visible { outline: 3px solid var(--lime); outline-offs
   .hero-tag-bottom small { font-size: .66rem; }
   .hero-tag-ico { width: 29px; height: 29px; }
   .hero-seal { left: -10px; bottom: -34px; }
-  .hero-stats { gap: 14px 24px; padding-top: 18px; }
-  .hero-stats dt { font-size: 1.55rem; }
-  .hero-stats dd { font-size: .64rem; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 18px; }
+  .hero-stats div { gap: 4px; }
+  .hero-stats dt { font-size: clamp(1.22rem, 5vw, 1.5rem); }
+  .hero-stats dd { font-size: clamp(.54rem, 2.2vw, .62rem); letter-spacing: .04em; line-height: 1.25; }
   .hero-foot { margin-top: 44px; font-size: .74rem; }
   .ticker { padding: 12px 0; }
   .h2 { font-size: clamp(2.15rem, 10.5vw, 3.2rem); }
