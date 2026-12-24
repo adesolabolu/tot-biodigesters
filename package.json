@@ -1,0 +1,13 @@
+{
+  "name": "tot-biodigesters-creative",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Creative concept site for TOT Biodigesters (Tek Organics & Technology), Port Harcourt, Nigeria.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check assets/js/main.js",
+    "lint": "node --check assets/js/main.js"
+  }
+}
